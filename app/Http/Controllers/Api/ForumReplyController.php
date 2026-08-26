@@ -13,6 +13,10 @@ class ForumReplyController extends Controller
     // POST /api/forum-topics/{forumTopic}/replies
     public function store(StoreForumReplyRequest $request, ForumTopic $forumTopic)
     {
+        if (! $request->user()->canParticipateInForum()) {
+            abort(403, 'A tua conta ainda não foi verificada por um administrador. Só depois de verificada podes participar no fórum.');
+        }
+
         if ($forumTopic->is_locked && ! $request->user()->isAdmin()) {
             abort(403, 'Este tópico está fechado a novas respostas.');
         }

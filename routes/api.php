@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ForumCategoryController;
 use App\Http\Controllers\Api\ForumReplyController;
 use App\Http\Controllers\Api\ForumTopicController;
 use App\Http\Controllers\Api\PublicationController;
+use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
 
 // ----- Auth -----
@@ -17,6 +18,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::patch('/me', [AuthController::class, 'updateProfile']);
 });
 
 // ----- Publicações -----
@@ -77,4 +79,9 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/users/{user}', [AdminUserController::class, 'show']);
     Route::patch('/users/{user}', [AdminUserController::class, 'update']);
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
+});
+
+// ----- Upload de imagens de capa (publicações/eventos) — só admins -----
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::post('/uploads/image', [UploadController::class, 'image']);
 });

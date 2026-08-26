@@ -74,4 +74,33 @@ class AuthController extends Controller
     {
         return new UserResource($request->user());
     }
+
+    // PATCH /api/me — atualizar nome e/ou palavra-passe da própria conta.
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'current_password' => ['required_with:password'],
+            'password' => ['sometimes', 'confirmed', 'min:8'],
+        ]);
+
+        if (array_key_exists('password', $data)) {
+            if (! Hash::check($data['current_password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => ['A palavra-passe atual está incorreta.'],
+                ]);
+            }
+            $user->password = Hash::make($data['password']);
+        }
+
+        if (array_key_exists('name', $data)) {
+            $user->name = $data['name'];
+        }
+
+        $user->save();
+
+        return new UserResource($user);
+    }
 }

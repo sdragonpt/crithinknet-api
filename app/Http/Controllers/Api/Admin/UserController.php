@@ -36,6 +36,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'role' => ['sometimes', 'required', 'in:admin,user'],
+            'is_verified' => ['sometimes', 'required', 'boolean'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
         ]);
 

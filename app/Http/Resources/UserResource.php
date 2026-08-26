@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            'is_verified' => (bool) $this->is_verified,
             'bio' => $this->bio,
             'created_at' => $this->created_at,
         ];

@@ -20,6 +20,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_verified',
         'bio',
     ];
 
@@ -33,6 +34,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_verified' => 'boolean',
         ];
     }
 
@@ -42,6 +44,13 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    // Um utilizador só participa no fórum (criar tópicos/respostas) depois
+    // de um admin o verificar no backoffice — admins estão sempre "prontos".
+    public function canParticipateInForum(): bool
+    {
+        return $this->isAdmin() || $this->is_verified;
     }
 
     public function publications()

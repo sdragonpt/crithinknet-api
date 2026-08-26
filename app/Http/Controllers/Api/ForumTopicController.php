@@ -37,6 +37,12 @@ class ForumTopicController extends Controller
     // para nunca ficar um tópico sem conteúdo se algo falhar a meio.
     public function store(StoreForumTopicRequest $request, ForumCategory $forumCategory)
     {
+        // Só utilizadores verificados por um admin (ou o próprio admin)
+        // podem abrir tópicos — ver User::canParticipateInForum().
+        if (! $request->user()->canParticipateInForum()) {
+            abort(403, 'A tua conta ainda não foi verificada por um administrador. Só depois de verificada podes participar no fórum.');
+        }
+
         $topic = DB::transaction(function () use ($request, $forumCategory) {
             $topic = $forumCategory->topics()->create([
                 'user_id' => $request->user()->id,

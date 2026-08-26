@@ -19,13 +19,26 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@crithinknet.org',
             'password' => Hash::make('password'),
             'role' => 'admin',
+            'is_verified' => true,
         ]);
 
+        // Já verificado — para dar para testar o fórum "out of the box".
         $member = User::create([
             'name' => 'Membro de Teste',
             'email' => 'membro@crithinknet.org',
             'password' => Hash::make('password'),
             'role' => 'user',
+            'is_verified' => true,
+        ]);
+
+        // Por verificar — para testares o fluxo de aprovação no backoffice
+        // (Utilizadores > ícone de verificação).
+        User::create([
+            'name' => 'Novo Membro (por verificar)',
+            'email' => 'pendente@crithinknet.org',
+            'password' => Hash::make('password'),
+            'role' => 'user',
+            'is_verified' => false,
         ]);
 
         $publication = Publication::create([
