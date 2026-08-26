@@ -2,24 +2,76 @@
 
 namespace Database\Seeders;
 
+use App\Models\Event;
+use App\Models\ForumCategory;
+use App\Models\Publication;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $admin = User::create([
+            'name' => 'Administrador CritHinkNet',
+            'email' => 'admin@crithinknet.org',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
         ]);
+
+        $member = User::create([
+            'name' => 'Membro de Teste',
+            'email' => 'membro@crithinknet.org',
+            'password' => Hash::make('password'),
+            'role' => 'user',
+        ]);
+
+        $publication = Publication::create([
+            'user_id' => $admin->id,
+            'title' => 'Bem-vindos à nova plataforma da CritHinkNet',
+            'slug' => Str::slug('Bem-vindos à nova plataforma da CritHinkNet'),
+            'excerpt' => 'A rede tem agora um novo espaço digital, com backoffice e comunidade.',
+            'body' => "Esta é a primeira publicação de demonstração. Substitui pelo conteúdo real vindo do site antigo.",
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        Event::create([
+            'user_id' => $admin->id,
+            'title' => 'Jornadas do Pensamento Crítico 2027',
+            'slug' => 'jornadas-pensamento-critico-2027',
+            'description' => 'Evento anual online sobre pensamento crítico no ensino superior.',
+            'starts_at' => now()->addMonths(2),
+            'ends_at' => now()->addMonths(2)->addHours(3),
+            'is_online' => true,
+            'registration_url' => 'https://example.com/inscricao',
+        ]);
+
+        $category = ForumCategory::create([
+            'name' => 'Geral',
+            'slug' => 'geral',
+            'description' => 'Discussões gerais sobre pensamento crítico.',
+        ]);
+
+        $topic = $category->topics()->create([
+            'user_id' => $member->id,
+            'title' => 'Boas-vindas ao fórum!',
+            'slug' => 'boas-vindas-ao-forum',
+            'last_activity_at' => now(),
+        ]);
+
+        $topic->replies()->create([
+            'user_id' => $member->id,
+            'body' => 'Que bom ter este espaço para discutirmos ideias!',
+        ]);
+
+        $publication->comments()->create([
+            'user_id' => $member->id,
+            'body' => 'Ótima iniciativa, obrigado!',
+        ]);
+
+        $this->command->info('Seed concluído. Login admin: admin@crithinknet.org / password');
     }
 }
