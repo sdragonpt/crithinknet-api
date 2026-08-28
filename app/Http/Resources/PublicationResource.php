@@ -14,9 +14,7 @@ class PublicationResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'excerpt' => $this->excerpt,
-            // O corpo completo só faz sentido no "show" (uma publicação),
-            // não em cada linha de uma listagem — poupa banda e é mais rápido.
-            'body' => $this->when($request->routeIs('*.show'), $this->body),
+            'body' => $this->body,
             'cover_path' => $this->cover_path,
             'status' => $this->status,
             'published_at' => $this->published_at,

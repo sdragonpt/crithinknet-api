@@ -54,10 +54,15 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // ----- Fórum -----
-Route::get('/forum-categories', [ForumCategoryController::class, 'index']);
-Route::get('/forum-categories/{forumCategory}', [ForumCategoryController::class, 'show']);
-Route::get('/forum-categories/{forumCategory}/topics', [ForumTopicController::class, 'index']);
-Route::get('/forum-topics/{forumTopic}', [ForumTopicController::class, 'show']);
+// O fórum inteiro (mesmo só para ler) exige sessão iniciada E conta
+// verificada por um admin (ou ser o próprio admin) — deixou de ser
+// público. Ver EnsureUserCanAccessForum e User::canParticipateInForum().
+Route::middleware(['auth:sanctum', 'forum.access'])->group(function () {
+    Route::get('/forum-categories', [ForumCategoryController::class, 'index']);
+    Route::get('/forum-categories/{forumCategory}', [ForumCategoryController::class, 'show']);
+    Route::get('/forum-categories/{forumCategory}/topics', [ForumTopicController::class, 'index']);
+    Route::get('/forum-topics/{forumTopic}', [ForumTopicController::class, 'show']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     // Estrutura do fórum: só admins (PolÍtica ForumCategoryPolicy + Gate::before)
